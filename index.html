@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mbianchessi</title>
+<meta name="description" content="Ma collection de jeux vidéo et mes créations.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #E8EBF1; --surface: #FFFFFF; --ink: #1D2033; --muted: #5D6378;
+  --line: #D3D8E3; --accent: #2F3A8F; --hover: #F3F5F9;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151824; --surface: #1F2333; --ink: #E6E8F0; --muted: #9AA0B4;
+    --line: #2E3347; --accent: #A5AEFF; --hover: #272C40;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 var(--body);
+  display: grid; place-items: center;
+  padding: max(32px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main { width: min(860px, 100%); }
+h1 {
+  font: 800 clamp(2.4rem, 8vw, 4.2rem)/1 var(--display);
+  letter-spacing: -0.02em; margin: 0 0 8px;
+}
+.intro { margin: 0 0 32px; color: var(--muted); font-size: 1.05rem; }
+.portes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.porte {
+  display: flex; flex-direction: column; gap: 6px;
+  min-height: 210px; padding: 26px 24px 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 8px solid var(--c);
+  color: inherit; text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.porte:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgb(10 12 24 / .12); }
+.porte .icone { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+.porte h2 { font: 800 1.7rem/1.1 var(--display); margin: 0; }
+.porte p { margin: 0; color: var(--muted); }
+.porte .aller { margin-top: auto; padding-top: 14px; color: var(--accent); font-weight: 700; }
+.porte .aller::after { content: " →"; transition: margin .15s; }
+.porte:hover .aller::after { margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .porte:hover { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>mbianchessi</h1>
+  <p class="intro">Ma collection de jeux vidéo et mes créations.</p>
+
+  <nav class="portes" aria-label="Sections du site">
+    <a class="porte" href="/macollection/" style="--c:#E4202E">
+      <span class="icone" aria-hidden="true">🎮</span>
+      <h2>Ma collection</h2>
+      <p id="resume-jeux">Mes jeux vidéo, console par console.</p>
+      <span class="aller">Voir la collection</span>
+    </a>
+    <a class="porte" href="/creations/" style="--c:#2F3A8F">
+      <span class="icone" aria-hidden="true">🎨</span>
+      <h2>Mes créations</h2>
+      <p>Mes images générées avec ComfyUI.</p>
+      <span class="aller">Voir les créations</span>
+    </a>
+  </nav>
+</main>
+
+<script>
+// Petit plus : le nombre de jeux, lu dans le fichier de la collection.
+// Si la lecture échoue, la phrase par défaut reste affichée.
+fetch('/macollection/jeux.tsv', { cache: 'no-cache' })
+  .then(r => r.ok ? r.text() : Promise.reject())
+  .then(t => {
+    const lignes = t.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    const entetes = lignes.shift().split('\t').map(s => s.trim());
+    const kDlc = entetes.indexOf('DLC'), kAcquis = entetes.indexOf('Acquis');
+    const n = lignes.filter(l => {
+      const c = l.split('\t');
+      if (kDlc >= 0 && (c[kDlc] || '').trim() === '1') return false;
+      return kAcquis < 0 || (c[kAcquis] || '').trim() === '1';
+    }).length;
+    if (n) document.getElementById('resume-jeux').textContent =
+      `${n.toLocaleString('fr-FR')} jeux vidéo, console par console.`;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
